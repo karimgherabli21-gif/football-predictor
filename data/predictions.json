@@ -1,0 +1,130 @@
+{
+  "updated": "2026-12-11T18:50:28.070173+00:00",
+  "backtest": {
+    "matches": 60,
+    "accuracy": 0.5,
+    "brier_score": 0.62
+  },
+  "predictions": [
+    {
+      "date": "2026-12-12T15:00:00+00:00",
+      "home": "Ipswich Town FC",
+      "away": "Newcastle United FC",
+      "home_win": 0.392,
+      "draw": 0.244,
+      "away_win": 0.364,
+      "exp_home_goals": 1.52,
+      "exp_away_goals": 1.46,
+      "likely_score": "1-1",
+      "over_2_5": 0.574
+    },
+    {
+      "date": "2026-12-12T15:00:00+00:00",
+      "home": "Liverpool FC",
+      "away": "Leeds United FC",
+      "home_win": 0.442,
+      "draw": 0.269,
+      "away_win": 0.289,
+      "exp_home_goals": 1.39,
+      "exp_away_goals": 1.07,
+      "likely_score": "1-1",
+      "over_2_5": 0.444
+    },
+    {
+      "date": "2026-12-12T15:00:00+00:00",
+      "home": "Fulham FC",
+      "away": "Brentford FC",
+      "home_win": 0.304,
+      "draw": 0.273,
+      "away_win": 0.423,
+      "exp_home_goals": 1.08,
+      "exp_away_goals": 1.33,
+      "likely_score": "1-1",
+      "over_2_5": 0.433
+    },
+    {
+      "date": "2026-12-12T17:30:00+00:00",
+      "home": "Manchester City FC",
+      "away": "Chelsea FC",
+      "home_win": 0.633,
+      "draw": 0.187,
+      "away_win": 0.18,
+      "exp_home_goals": 2.36,
+      "exp_away_goals": 1.2,
+      "likely_score": "2-1",
+      "over_2_5": 0.69
+    },
+    {
+      "date": "2026-12-13T14:00:00+00:00",
+      "home": "Sunderland AFC",
+      "away": "Nottingham Forest FC",
+      "home_win": 0.343,
+      "draw": 0.3,
+      "away_win": 0.357,
+      "exp_home_goals": 1.04,
+      "exp_away_goals": 1.06,
+      "likely_score": "1-1",
+      "over_2_5": 0.349
+    },
+    {
+      "date": "2026-12-13T14:00:00+00:00",
+      "home": "Brighton & Hove Albion FC",
+      "away": "Everton FC",
+      "home_win": 0.622,
+      "draw": 0.229,
+      "away_win": 0.149,
+      "exp_home_goals": 1.76,
+      "exp_away_goals": 0.72,
+      "likely_score": "1-0",
+      "over_2_5": 0.451
+    },
+    {
+      "date": "2026-12-13T14:00:00+00:00",
+      "home": "Arsenal FC",
+      "away": "AFC Bournemouth",
+      "home_win": 0.539,
+      "draw": 0.257,
+      "away_win": 0.203,
+      "exp_home_goals": 1.54,
+      "exp_away_goals": 0.83,
+      "likely_score": "1-0",
+      "over_2_5": 0.423
+    },
+    {
+      "date": "2026-12-13T16:30:00+00:00",
+      "home": "Coventry City FC",
+      "away": "Aston Villa FC",
+      "home_win": 0.347,
+      "draw": 0.229,
+      "away_win": 0.424,
+      "exp_home_goals": 1.56,
+      "exp_away_goals": 1.74,
+      "likely_score": "1-1",
+      "over_2_5": 0.641
+    },
+    {
+      "date": "2026-12-13T19:00:00+00:00",
+      "home": "Crystal Palace FC",
+      "away": "Manchester United FC",
+      "home_win": 0.41,
+      "draw": 0.215,
+      "away_win": 0.376,
+      "exp_home_goals": 1.91,
+      "exp_away_goals": 1.82,
+      "likely_score": "1-1",
+      "over_2_5": 0.72
+    },
+    {
+      "date": "2026-12-14T20:00:00+00:00",
+      "home": "Hull City AFC",
+      "away": "Tottenham Hotspur FC",
+      "home_win": 0.486,
+      "draw": 0.277,
+      "away_win": 0.237,
+      "exp_home_goals": 1.37,
+      "exp_away_goals": 0.87,
+      "likely_score": "1-0",
+      "over_2_5": 0.387
+    }
+  ]
+}
