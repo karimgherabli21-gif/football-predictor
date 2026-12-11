@@ -32,6 +32,8 @@ TXT = {
         "away_win": "فوز الضيف",
         "likely": "النتيجة الأرجح",
         "over": "أكثر من 2.5 هدف",
+        "under": "أقل من 2.5", "btts_yes": "الفريقان يسجلان", "btts_no": "الفريقان لا يسجلان",
+        "home_score": "المضيف يسجل", "away_score": "الضيف يسجل",
         "xg": "الأهداف المتوقعة",
         "form": "آخر 5",
         "pos": "#", "team": "الفريق", "P": "لعب", "W": "فوز", "D": "تعادل", "L": "خسارة",
@@ -66,6 +68,8 @@ TXT = {
         "away_win": "Away win",
         "likely": "Likely score",
         "over": "Over 2.5",
+        "under": "Under 2.5", "btts_yes": "Both teams score", "btts_no": "Both teams do not score",
+        "home_score": "Home scores 1+", "away_score": "Away scores 1+",
         "xg": "Expected goals",
         "form": "Last 5",
         "pos": "#", "team": "Team", "P": "P", "W": "W", "D": "D", "L": "L",
@@ -136,8 +140,16 @@ def card_html(row, t, rtl, forms) -> str:
     <div style="width:{d}%;background:{C_DRAW};display:flex;align-items:center;justify-content:center;">{d}%</div>
     <div style="width:{a}%;background:{C_AWAY};display:flex;align-items:center;justify-content:center;">{a}%</div>
   </div>
-  <div style="font-size:12px;opacity:.75;margin-top:8px;">
-    {t['xg']}: {row['exp_home_goals']} - {row['exp_away_goals']} · {t['likely']}: {row['likely_score']} · {t['over']}: {round(row['over_2_5'] * 100)}%
+  <div style="font-size:12px;opacity:.85;margin-top:8px;">
+    {t['xg']}: {row['exp_home_goals']} - {row['exp_away_goals']} · {t['likely']}: {row['likely_score']}
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:9px;font-size:12px;">
+    <div>{t['over']}: <b>{round(row['over_2_5'] * 100)}%</b></div>
+    <div>{t['under']}: <b>{round(row.get('under_2_5', 0) * 100)}%</b></div>
+    <div>{t['btts_yes']}: <b>{round(row.get('btts_yes', 0) * 100)}%</b></div>
+    <div>{t['btts_no']}: <b>{round(row.get('btts_no', 0) * 100)}%</b></div>
+    <div>{t['home_score']}: <b>{round(row.get('home_scores_1plus', 0) * 100)}%</b></div>
+    <div>{t['away_score']}: <b>{round(row.get('away_scores_1plus', 0) * 100)}%</b></div>
   </div>
 </div>"""
 
