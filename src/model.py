@@ -1,3 +1,35 @@
+"""Poisson football model with goal-market probabilities."""
+import math
+import numpy as np
+import pandas as pd
+
+MAX_GOALS = 12
+
+
+class PoissonModel:
+    def __init__(self, half_life_days: float = 120, prior_matches: float = 4):
+        self.half_life = half_life_days
+        self.prior = prior_matches
+
+    def fit(self, df: pd.DataFrame, as_of=None):
+        df = df.dropna(subset=["home_goals", "away_goals"]).copy()
+        if df.empty:
+            raise ValueError("Not enough completed matches to fit the model.")
+
+        df["date"] = pd.to_datetime(df["date"], utc=True)
+        as_of = pd.Timestamp(as_of) if as_of is not None else df["date"].max()
+        if as_of.tzinfo is None:
+            as_of = as_of.tz_localize("UTC")
+        else:
+            as_of = as_of.tz_convert("UTC")
+
+        age = (as_of - df["date"]).dt.total_seconds() / 86400
+        age = age.clip(lower=0)
+        df["w"] = 0.5 ** (age / self.half_life)
+
+        self.avg_home = float(np.average(df["home_goals"], weights=df["w"]))
+        self.avg_away = float(np.average(df["away_goals"], weights=df["w"]))
+        teams = pd.unique(df[["home", "away"]].values.ravel())
         self.att, self.dfn = {}, {}
 
         for team in teams:
@@ -61,22 +93,3 @@
         btts_yes = float(grid[1:, 1:].sum())
         home_scores_1plus = float(1 - home_scores[0])
         away_scores_1plus = float(1 - away_scores[0])
-
-        i, j = np.unravel_index(grid.argmax(), grid.shape)
-        result = {
-            "home_win": round(p_home, 4),
-            "draw": round(p_draw, 4),
-            "away_win": round(p_away, 4),
-            "exp_home_goals": round(home_xg, 2),
-            "exp_away_goals": round(away_xg, 2),
-            "likely_score": f"{i}-{j}",
-            "over_2_5": round(total_probs["over_2_5"], 4),
-            "btts_yes": round(btts_yes, 4),
-            "btts_no": round(1 - btts_yes, 4),
-            "home_scores_1plus": round(home_scores_1plus, 4),
-            "away_scores_1plus": round(away_scores_1plus, 4),
-            "home_clean_sheet": round(float(1 - away_scores_1plus), 4),
-            "away_clean_sheet": round(float(1 - home_scores_1plus), 4),
-        }
-        result.update(total_probs)
-        return result
