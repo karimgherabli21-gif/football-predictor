@@ -1,15 +1,17 @@
-"""Generate predictions for upcoming matches + a walk-forward backtest."""
+"""Generate predictions per competition + a walk-forward backtest."""
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
 
+from config import COMPETITIONS
 from model import PoissonModel
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 DAYS_AHEAD = 7
 BACKTEST_N = 60
+MIN_TRAIN = 50
 
 
 def outcome(h, a):
@@ -17,11 +19,10 @@ def outcome(h, a):
 
 
 def backtest(finished: pd.DataFrame, n: int = BACKTEST_N):
-    test = finished.tail(n)
     correct, brier, total = 0, 0.0, 0
-    for _, m in test.iterrows():
+    for _, m in finished.tail(n).iterrows():
         train = finished[finished["date"] < m["date"]]
-        if len(train) < 50:
+        if len(train) < MIN_TRAIN:
             continue
         p = PoissonModel().fit(train).predict(m["home"], m["away"])
         if p is None:
@@ -42,32 +43,40 @@ def backtest(finished: pd.DataFrame, n: int = BACKTEST_N):
 
 def main():
     df = pd.read_csv(DATA / "matches.csv")
+    df = df.dropna(subset=["competition"])
     df["date"] = pd.to_datetime(df["date"], utc=True)
-    finished = df[df["status"] == "FINISHED"].dropna(subset=["home_goals", "away_goals"])
-    finished = finished.sort_values("date")
-
-    model = PoissonModel().fit(finished)
-
     now = datetime.now(timezone.utc)
-    upcoming = df[
-        df["status"].isin(["SCHEDULED", "TIMED"])
-        & (df["date"] >= now - timedelta(hours=3))
-        & (df["date"] <= now + timedelta(days=DAYS_AHEAD))
-    ].sort_values("date")
 
-    preds = []
-    for _, m in upcoming.iterrows():
-        p = model.predict(m["home"], m["away"])
-        if p:
-            preds.append({"date": m["date"].isoformat(), "home": m["home"], "away": m["away"], **p})
+    result = {"updated": now.isoformat(), "competitions": {}}
+    for code, name in COMPETITIONS.items():
+        sub = df[df["competition"] == code]
+        finished = (
+            sub[sub["status"] == "FINISHED"]
+            .dropna(subset=["home_goals", "away_goals"])
+            .sort_values("date")
+        )
+        if len(finished) < 20:
+            print(f"{code}: not enough finished matches ({len(finished)}), skipped")
+            continue
 
-    out = {
-        "updated": now.isoformat(),
-        "backtest": backtest(finished),
-        "predictions": preds,
-    }
-    (DATA / "predictions.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
-    print(f"{len(preds)} predictions | backtest: {out['backtest']}")
+        model = PoissonModel().fit(finished)
+        upcoming = sub[
+            sub["status"].isin(["SCHEDULED", "TIMED"])
+            & (sub["date"] >= now - timedelta(hours=3))
+            & (sub["date"] <= now + timedelta(days=DAYS_AHEAD))
+        ].sort_values("date")
+
+        preds = []
+        for _, m in upcoming.iterrows():
+            p = model.predict(m["home"], m["away"])
+            if p:
+                preds.append({"date": m["date"].isoformat(), "home": m["home"], "away": m["away"], **p})
+
+        bt = backtest(finished)
+        result["competitions"][code] = {"name": name, "backtest": bt, "predictions": preds}
+        print(f"{code}: {len(preds)} predictions | backtest {bt}")
+
+    (DATA / "predictions.json").write_text(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
