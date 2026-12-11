@@ -88,6 +88,31 @@ class PoissonModel:
             total_probs[f"under_{str(line).replace('.', '_')}"] = round(float(under), 4)
             total_probs[f"over_{str(line).replace('.', '_')}"] = round(float(1 - under), 4)
 
+        home_clean_sheet = 1 - away_scores_1plus
+        away_clean_sheet = 1 - home_scores_1plus
+
+        best_score = np.unravel_index(np.argmax(grid), grid.shape)
+
+        result = {
+            "home_win": round(p_home, 4),
+            "draw": round(p_draw, 4),
+            "away_win": round(p_away, 4),
+            "exp_home_goals": round(home_xg, 2),
+            "exp_away_goals": round(away_xg, 2),
+            "likely_score": f"{best_score[0]}-{best_score[1]}",
+            "btts_yes": round(btts_yes, 4),
+            "btts_no": round(1 - btts_yes, 4),
+            "home_scores_1plus": round(home_scores_1plus, 4),
+            "away_scores_1plus": round(away_scores_1plus, 4),
+            "home_clean_sheet": round(home_clean_sheet, 4),
+            "away_clean_sheet": round(away_clean_sheet, 4),
+        }
+
+        result.update(total_probs)
+        result["over_2_5"] = total_probs["over_2_5"]
+
+        return result
+
         home_scores = grid.sum(axis=1)
         away_scores = grid.sum(axis=0)
         btts_yes = float(grid[1:, 1:].sum())
